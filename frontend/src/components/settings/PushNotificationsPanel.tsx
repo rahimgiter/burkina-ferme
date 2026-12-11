@@ -139,7 +139,7 @@ export default function PushNotificationsPanel() {
         <div className="flex-1">
           <h3 className="text-base font-bold text-stone-900">
             Notifications push
-          </h2>
+          </h3>
           <p className="text-xs text-stone-500">
             Recevez les alertes meme quand l&apos;application est fermee
           </p>
