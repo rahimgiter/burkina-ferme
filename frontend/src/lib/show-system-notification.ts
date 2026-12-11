@@ -17,7 +17,8 @@ export async function showSystemNotification(notif: {
   try {
     const reg = await navigator.serviceWorker.ready;
 
-    await reg.showNotification(notif.title, {
+    // ✅ Cast en any pour autoriser les options non-standard (vibrate, etc.)
+    const options = {
       body: notif.message,
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
@@ -25,7 +26,9 @@ export async function showSystemNotification(notif: {
       data: { url: notif.link || '/dashboard/notifications' },
       vibrate: notif.priority === 'danger' ? [200, 100, 200] : [100],
       requireInteraction: notif.priority === 'danger',
-    });
+    } as any;
+
+    await reg.showNotification(notif.title, options);
   } catch (err) {
     console.error('[Notification] Erreur:', err);
   }
