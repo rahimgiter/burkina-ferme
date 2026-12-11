@@ -9,7 +9,7 @@ async function getData() {
   if (!token) return { templates: [], exploitationId: undefined };
 
   const headers = { Authorization: `Bearer ${token}` };
-  const base = 'http://localhost:3001/api';
+  const base = process.env.BACKEND_URL || 'http://localhost:3001/api';
 
   try {
     const [templatesRes, expRes] = await Promise.all([

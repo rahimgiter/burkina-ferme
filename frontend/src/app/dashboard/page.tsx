@@ -33,7 +33,7 @@ async function fetchDashboardData() {
   if (!token) return null;
 
   const headers = { Authorization: `Bearer ${token}` };
-  const base = 'http://localhost:3001/api';
+  const base = process.env.BACKEND_URL || 'http://localhost:3001/api';
 
   try {
     const res = await fetch(`${base}/dashboard/stats`, { headers, cache: 'no-store' });

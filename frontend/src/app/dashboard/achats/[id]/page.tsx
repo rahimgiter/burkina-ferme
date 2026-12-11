@@ -34,7 +34,7 @@ async function getPurchase(id: string): Promise<PurchaseDetail | null> {
   const token = cookieStore.get('token')?.value;
   if (!token) return null;
   try {
-    const res = await fetch(`http://localhost:3001/api/achats/${id}`, {
+    const res = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3001/api'}/achats/${id}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

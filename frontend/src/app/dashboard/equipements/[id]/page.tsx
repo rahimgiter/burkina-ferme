@@ -12,7 +12,7 @@ async function getEquipment(id: string) {
   if (!token) return null;
 
   try {
-    const res = await fetch(`http://localhost:3001/api/equipements/${id}`, {
+    const res = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3001/api'}/equipements/${id}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

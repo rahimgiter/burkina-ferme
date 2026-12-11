@@ -6,7 +6,7 @@ async function getDemoRequests() {
   const token = cookieStore.get('token')?.value;
   if (!token) return [];
   try {
-    const res = await fetch('http://localhost:3001/api/admin/demo-requests', {
+    const res = await fetch((process.env.BACKEND_URL || 'http://localhost:3001/api') + '/admin/demo-requests', {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

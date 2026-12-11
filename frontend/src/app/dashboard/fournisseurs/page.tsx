@@ -20,7 +20,7 @@ async function getSuppliers(): Promise<Supplier[]> {
   const token = cookieStore.get('token')?.value;
   if (!token) return [];
   try {
-    const res = await fetch('http://localhost:3001/api/suppliers', {
+    const res = await fetch((process.env.BACKEND_URL || 'http://localhost:3001/api') + '/suppliers', {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });
@@ -36,7 +36,7 @@ async function getExploitationId(): Promise<string | undefined> {
   const token = cookieStore.get('token')?.value;
   if (!token) return undefined;
   try {
-    const res = await fetch('http://localhost:3001/api/exploitations', {
+    const res = await fetch((process.env.BACKEND_URL || 'http://localhost:3001/api') + '/exploitations', {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

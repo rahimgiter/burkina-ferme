@@ -30,7 +30,7 @@ async function getSale(id: string): Promise<SaleDetail | null> {
   if (!token) return null;
 
   try {
-    const res = await fetch(`http://localhost:3001/api/ventes/${id}`, {
+    const res = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3001/api'}/ventes/${id}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

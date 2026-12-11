@@ -42,7 +42,7 @@ async function getData(lotId: string) {
   if (!token) return null;
 
   try {
-    const res = await fetch(`http://localhost:3001/api/sante/lots/${lotId}`, {
+    const res = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3001/api'}/sante/lots/${lotId}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

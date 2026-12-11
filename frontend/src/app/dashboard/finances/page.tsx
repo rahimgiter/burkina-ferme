@@ -33,7 +33,7 @@ async function fetchData() {
   if (!token) return { expenses: [], revenues: [], stats: null, closures: [], exploitation: null };
 
   const headers = { Authorization: `Bearer ${token}` };
-  const base = 'http://localhost:3001/api';
+  const base = process.env.BACKEND_URL || 'http://localhost:3001/api';
 
   try {
     const [expRes, revRes, statsRes, closRes, expLRes] = await Promise.all([

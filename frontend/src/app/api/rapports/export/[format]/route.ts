@@ -20,7 +20,7 @@ export async function GET(
   const search = req.nextUrl.search;
 
   try {
-    const res = await fetch(`http://localhost:3001/api/rapports/export/${format}${search}`, {
+    const res = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3001/api'}/rapports/export/${format}${search}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
 

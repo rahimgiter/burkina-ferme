@@ -14,7 +14,7 @@ async function getLot(id: string) {
   if (!token) return null;
 
   try {
-    const res = await fetch(`http://localhost:3001/api/lots/${id}`, {
+    const res = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3001/api'}/lots/${id}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });
@@ -31,7 +31,7 @@ async function getLotEggs(lotId: string) {
   if (!token) return [];
 
   try {
-    const res = await fetch(`http://localhost:3001/api/aviculture/collections?lotId=${lotId}&limit=30`, {
+    const res = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3001/api'}/aviculture/collections?lotId=${lotId}&limit=30`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });
@@ -48,7 +48,7 @@ async function getLotHealth(lotId: string) {
   if (!token) return { events: [], withdrawal: null };
 
   try {
-    const res = await fetch(`http://localhost:3001/api/sante/lots/${lotId}`, {
+    const res = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3001/api'}/sante/lots/${lotId}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

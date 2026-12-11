@@ -195,7 +195,7 @@ export default function ImportWizard({
                   Utilisez le modele Excel pour preparer vos donnees au bon format.
                 </p>
                 <a
-                  href={`http://localhost:3001/api/import-export/templates/${selectedTemplate.type}/download`}
+                  href={`/api/proxy/import-export/templates/${selectedTemplate.type}/download`}
                   download={`modele-${selectedTemplate.type}.xlsx`}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
                 >

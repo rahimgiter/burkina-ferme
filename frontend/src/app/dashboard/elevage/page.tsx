@@ -28,7 +28,7 @@ async function getLots(): Promise<Lot[]> {
   if (!token) return [];
 
   try {
-    const res = await fetch('http://localhost:3001/api/lots', {
+    const res = await fetch((process.env.BACKEND_URL || 'http://localhost:3001/api') + '/lots', {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

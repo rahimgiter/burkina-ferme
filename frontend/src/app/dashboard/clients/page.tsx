@@ -20,7 +20,7 @@ async function getClients(): Promise<Client[]> {
   if (!token) return [];
 
   try {
-    const res = await fetch('http://localhost:3001/api/clients', {
+    const res = await fetch((process.env.BACKEND_URL || 'http://localhost:3001/api') + '/clients', {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

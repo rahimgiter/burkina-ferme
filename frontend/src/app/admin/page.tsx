@@ -23,7 +23,7 @@ async function getStats(): Promise<AdminStats | null> {
   const token = cookieStore.get('token')?.value;
   if (!token) return null;
   try {
-    const res = await fetch('http://localhost:3001/api/admin/stats', {
+    const res = await fetch((process.env.BACKEND_URL || 'http://localhost:3001/api') + '/admin/stats', {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });
@@ -39,7 +39,7 @@ async function getRecentDemoRequests() {
   const token = cookieStore.get('token')?.value;
   if (!token) return [];
   try {
-    const res = await fetch('http://localhost:3001/api/admin/demo-requests?status=pending', {
+    const res = await fetch((process.env.BACKEND_URL || 'http://localhost:3001/api') + '/admin/demo-requests?status=pending', {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

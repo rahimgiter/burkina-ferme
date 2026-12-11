@@ -14,7 +14,7 @@ export async function GET(
   }
 
   try {
-    const res = await fetch(`http://localhost:3001/api/ventes/${id}/pdf`, {
+    const res = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3001/api'}/ventes/${id}/pdf`, {
       headers: { Authorization: `Bearer ${token}` },
     });
 

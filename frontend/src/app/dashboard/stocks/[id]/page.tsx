@@ -44,7 +44,7 @@ async function getItem(id: string): Promise<ItemDetail | null> {
   if (!token) return null;
 
   try {
-    const res = await fetch(`http://localhost:3001/api/stocks/items/${id}`, {
+    const res = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3001/api'}/stocks/items/${id}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

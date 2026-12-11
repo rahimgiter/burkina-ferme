@@ -7,7 +7,7 @@ async function getTenants() {
   const token = cookieStore.get('token')?.value;
   if (!token) return [];
   try {
-    const res = await fetch('http://localhost:3001/api/admin/tenants', {
+    const res = await fetch((process.env.BACKEND_URL || 'http://localhost:3001/api') + '/admin/tenants', {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });

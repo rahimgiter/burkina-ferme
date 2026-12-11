@@ -36,7 +36,7 @@ async function getCycle(id: string): Promise<CycleDetail | null> {
   const token = cookieStore.get('token')?.value;
   if (!token) return null;
   try {
-    const res = await fetch(`http://localhost:3001/api/incubation/cycles/${id}`, {
+    const res = await fetch(`${process.env.BACKEND_URL || 'http://localhost:3001/api'}/incubation/cycles/${id}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
     });
