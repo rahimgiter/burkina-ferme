@@ -1,0 +1,723 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  email     String?
+  phone     String?
+  status    String   @default("active")
+  onboardingCompleted Boolean @default(false)
+  tourCompleted       Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users         User[]
+  exploitations Exploitation[]
+
+  @@map("tenants")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  tenantId     String
+  email        String
+  passwordHash String
+  firstName    String
+  lastName     String
+  phone        String?
+  role         String   @default("employee")
+  pushSubscriptions PushSubscription[]
+  isActive     Boolean  @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+  @@map("users")
+}
+
+model Exploitation {
+  id          String   @id @default(cuid())
+  tenantId    String
+  name        String
+  description String?
+  logoUrl     String?
+  address     String?
+  city        String?
+  country     String   @default("Burkina Faso")
+  currency    String   @default("XOF")
+  timezone    String   @default("Africa/Ouagadougou")
+  isDemo      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  sites  Site[]
+  lots   Lot[]
+  items  Item[]
+  clients Client[]
+  sales   Sale[]
+  expenses       Expense[]
+  revenues       Revenue[]
+  periodClosures PeriodClosure[]
+  incubators       Incubator[]
+  incubationCycles IncubationCycle[]
+  equipments       Equipment[]
+  notifications    Notification[]
+  suppliers        Supplier[]
+  purchaseOrders   PurchaseOrder[]
+  employees        Employee[]
+  tasks            Task[]
+  healthEvents   HealthEvent[]
+
+  @@index([tenantId])
+  @@map("exploitations")
+}
+
+model Site {
+  id             String   @id @default(cuid())
+  exploitationId String
+  name           String
+  type           String
+  description    String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  exploitation   Exploitation    @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  lots           Lot[]
+  stockMovements StockMovement[]
+  employees       Employee[]
+  equipments      Equipment[]
+  tasks           Task[]
+
+  @@index([exploitationId])
+  @@map("sites")
+}
+
+model Lot {
+  id              String    @id @default(cuid())
+  exploitationId  String
+  siteId          String?
+  code            String
+  name            String
+  species         String
+  productionType  String
+  breed           String?
+  arrivalDate     DateTime
+  initialCount    Int
+  currentCount    Int
+  notes           String?
+  isActive        Boolean   @default(true)
+  closedAt        DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  exploitation   Exploitation    @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  site           Site?           @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  movements      AnimalMovement[]
+  eggCollections EggCollection[]
+  healthEvents   HealthEvent[]
+
+  @@unique([exploitationId, code])
+  @@index([exploitationId])
+  @@index([siteId])
+  @@map("lots")
+}
+
+model AnimalMovement {
+  id          String   @id @default(cuid())
+  lotId       String
+  type        String
+  quantity    Int
+  date        DateTime
+  reason      String?
+  reference   String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  localId     String?  @unique
+
+  lot Lot @relation(fields: [lotId], references: [id], onDelete: Cascade)
+
+  @@index([lotId])
+  @@index([date])
+  @@map("animal_movements")
+}
+
+model EggCollection {
+  id             String   @id @default(cuid())
+  lotId          String
+  date           DateTime @db.Date
+  totalCollected Int
+  broken         Int      @default(0)
+  dirty          Int      @default(0)
+  cracked        Int      @default(0)
+  forIncubation  Int      @default(0)
+  sold           Int      @default(0)
+  notes          String?
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  localId         String?  @unique
+
+  lot Lot @relation(fields: [lotId], references: [id], onDelete: Cascade)
+
+  @@unique([lotId, date])
+  @@index([lotId])
+  @@index([date])
+  @@map("egg_collections")
+}
+
+// ============================================================
+// STOCKS - Articles et mouvements (journal en ajout seul)
+// ============================================================
+model Item {
+  id             String   @id @default(cuid())
+  exploitationId String
+  reference      String
+  name           String
+  category       String
+  unit           String
+  minStock       Float    @default(0)
+  referencePrice Float?
+  description    String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  exploitation Exploitation    @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  movements    StockMovement[]
+  purchaseLines PurchaseLine[]
+
+  @@unique([exploitationId, reference])
+  @@index([exploitationId])
+  @@map("items")
+}
+
+model StockMovement {
+  id          String   @id @default(cuid())
+  itemId      String
+  siteId      String?
+  type        String
+  quantity    Float
+  unitCost    Float?
+  date        DateTime
+  reason      String?
+  reference   String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  item Item  @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  site Site? @relation(fields: [siteId], references: [id], onDelete: SetNull)
+
+  @@index([itemId])
+  @@index([date])
+  @@map("stock_movements")
+}
+// ============================================================
+// VENTES - Clients, ventes, lignes, paiements (statuts)
+// Regle : aucun paiement en ligne. Les "paiements" sont des
+// statuts saisis manuellement apres encaissement hors plateforme.
+// ============================================================
+model Client {
+  id             String   @id @default(cuid())
+  exploitationId String
+  name           String
+  phone          String?
+  email          String?
+  address        String?
+  notes          String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  exploitation Exploitation @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  sales        Sale[]
+
+  @@index([exploitationId])
+  @@map("clients")
+}
+
+model Sale {
+  id             String    @id @default(cuid())
+  exploitationId String
+  clientId       String?
+  number         String
+  date           DateTime
+  dueDate        DateTime?
+  subtotal       Int
+  discount       Int       @default(0)
+  taxRate        Float     @default(0)
+  taxAmount      Int       @default(0)
+  total          Int
+  paidAmount     Int       @default(0)
+  status         String    @default("pending")
+  notes          String?
+  cancelledAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  exploitation Exploitation  @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  client       Client?       @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  lines        SaleLine[]
+  payments     SalePayment[]
+
+  @@unique([exploitationId, number])
+  @@index([exploitationId])
+  @@index([clientId])
+  @@index([date])
+  @@map("sales")
+}
+
+model SaleLine {
+  id          String  @id @default(cuid())
+  saleId      String
+  itemId      String?
+  description String
+  quantity    Float
+  unitPrice   Int
+  lineTotal   Int
+
+  sale Sale @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  @@index([saleId])
+  @@map("sale_lines")
+}
+
+model SalePayment {
+  id        String   @id @default(cuid())
+  saleId    String
+  amount    Int
+  method    String
+  reference String?
+  date      DateTime
+  notes     String?
+  createdAt DateTime @default(now())
+
+  sale Sale @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  @@index([saleId])
+  @@map("sale_payments")
+}
+// ============================================================
+// FINANCES - Depenses, recettes manuelles, cloture de periode
+// Les ventes facturees ne sont PAS copiees ici : elles restent
+// dans Sale. Les recettes manuelles concernent les entrees hors
+// ventes (subventions, prestations, ventes directes non facturees).
+// ============================================================
+model Expense {
+  id             String   @id @default(cuid())
+  exploitationId String
+  date           DateTime
+  category       String
+  amount         Int
+  description    String
+  reference      String?
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  exploitation Exploitation @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+
+  @@index([exploitationId])
+  @@index([date])
+  @@map("expenses")
+}
+
+model Revenue {
+  id             String   @id @default(cuid())
+  exploitationId String
+  date           DateTime
+  category       String
+  amount         Int
+  description    String
+  reference      String?
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  exploitation Exploitation @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+
+  @@index([exploitationId])
+  @@index([date])
+  @@map("revenues")
+}
+
+model PeriodClosure {
+  id             String   @id @default(cuid())
+  exploitationId String
+  year           Int
+  month          Int
+  closedAt       DateTime @default(now())
+  closedById     String?
+  notes          String?
+
+  exploitation Exploitation @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+
+  @@unique([exploitationId, year, month])
+  @@index([exploitationId])
+  @@map("period_closures")
+}
+// ============================================================
+// SANTE ANIMALE - Evenements sanitaires (vaccination, traitement,
+// observation, visite, desinfection). Regroupe tout pour rester
+// extensible et faciliter les calculs de delais d'attente.
+// ============================================================
+model HealthEvent {
+  id              String    @id @default(cuid())
+  exploitationId  String
+  lotId           String
+  type            String
+  date            DateTime
+  productName     String?
+  productBatch    String?
+  dose            String?
+  route           String?
+  responsibleName String?
+  withdrawalDays  Int?
+  nextDueDate     DateTime?
+  observations    String?
+  notes           String?
+  createdById     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  exploitation Exploitation @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  lot          Lot          @relation(fields: [lotId], references: [id], onDelete: Cascade)
+
+  @@index([exploitationId])
+  @@index([lotId])
+  @@index([date])
+  @@map("health_events")
+}
+// ============================================================
+// INCUBATION - Couveuses et cycles d'incubation
+// Formules (annexe A) :
+// - Date prev. eclosion = date mise incub. + duree espece
+// - Taux fertilite = oeufs fecondes / oeufs mis * 100
+// - Taux eclosion (oeufs mis) = poussins eclos / oeufs mis * 100
+// - Taux eclosion (fecondes) = poussins eclos / oeufs fecondes * 100
+// ============================================================
+model Incubator {
+  id             String   @id @default(cuid())
+  exploitationId String
+  code           String
+  name           String
+  capacity       Int
+  location       String?
+  status         String   @default("active")
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  exploitation Exploitation     @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  cycles       IncubationCycle[]
+
+  @@unique([exploitationId, code])
+  @@index([exploitationId])
+  @@map("incubators")
+}
+
+model IncubationCycle {
+  id                String    @id @default(cuid())
+  exploitationId    String
+  incubatorId       String
+  code              String
+  species           String
+  eggOrigin         String?
+  eggCount          Int
+  incubationDays    Int
+  startedAt         DateTime
+  expectedHatchDate DateTime
+  status            String    @default("incubating")
+
+  mirageDate        DateTime?
+  fertileEggs       Int?
+  discardedEggs     Int?
+  mirageNotes       String?
+
+  hatchedAt         DateTime?
+  hatchedCount      Int?
+  weakCount         Int?
+  deadInShell       Int?
+  hatchNotes        String?
+
+  createdLotId      String?
+  notes             String?
+
+  createdById       String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  exploitation Exploitation @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  incubator    Incubator    @relation(fields: [incubatorId], references: [id], onDelete: Cascade)
+
+  @@unique([exploitationId, code])
+  @@index([exploitationId])
+  @@index([incubatorId])
+  @@index([status])
+  @@map("incubation_cycles")
+}
+// ============================================================
+// PERSONNEL - Employes et taches
+// ============================================================
+model Employee {
+  id             String    @id @default(cuid())
+  exploitationId String
+  firstName      String
+  lastName       String
+  phone          String?
+  email          String?
+  position       String
+  siteId         String?
+  status         String    @default("active")
+  hireDate       DateTime?
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  exploitation Exploitation @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  site         Site?        @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  tasks        Task[]
+
+  @@index([exploitationId])
+  @@index([siteId])
+  @@map("employees")
+}
+
+model Task {
+  id             String    @id @default(cuid())
+  exploitationId String
+  title          String
+  description    String?
+  priority       String    @default("medium")
+  status         String    @default("todo")
+  dueDate        DateTime?
+  completedAt    DateTime?
+  recurrence     String    @default("none")
+  assigneeId     String?
+  siteId         String?
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  exploitation Exploitation @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  assignee     Employee?    @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  site         Site?        @relation(fields: [siteId], references: [id], onDelete: SetNull)
+
+  @@index([exploitationId])
+  @@index([assigneeId])
+  @@index([status])
+  @@index([dueDate])
+  @@map("tasks")
+}
+// ============================================================
+// EQUIPEMENTS - Inventaire et maintenance
+// ============================================================
+model Equipment {
+  id             String    @id @default(cuid())
+  exploitationId String
+  siteId         String?
+  code           String
+  name           String
+  category       String
+  brand          String?
+  model          String?
+  serialNumber   String?
+  acquisitionDate DateTime?
+  acquisitionCost Int?
+  location       String?
+  status         String    @default("active")
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  exploitation Exploitation @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  site         Site?        @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  maintenances Maintenance[]
+
+  @@unique([exploitationId, code])
+  @@index([exploitationId])
+  @@index([siteId])
+  @@map("equipments")
+}
+
+model Maintenance {
+  id             String    @id @default(cuid())
+  equipmentId    String
+  type           String
+  date           DateTime
+  description    String
+  cost           Int?
+  performedBy    String?
+  partsUsed      String?
+  nextDueDate    DateTime?
+  status         String    @default("completed")
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  @@index([equipmentId])
+  @@index([date])
+  @@map("maintenances")
+}
+// ============================================================
+// ACHATS - Fournisseurs, commandes, receptions
+// Regle : la reception cree un mouvement de stock entree
+// et une depense dans le module Finances.
+// ============================================================
+model Supplier {
+  id             String   @id @default(cuid())
+  exploitationId String
+  name           String
+  phone          String?
+  email          String?
+  address        String?
+  category       String?
+  notes          String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  exploitation   Exploitation   @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  purchaseOrders PurchaseOrder[]
+
+  @@index([exploitationId])
+  @@map("suppliers")
+}
+
+model PurchaseOrder {
+  id             String    @id @default(cuid())
+  exploitationId String
+  supplierId     String?
+  number         String
+  date           DateTime
+  expectedDate   DateTime?
+  subtotal       Int
+  discount       Int       @default(0)
+  total          Int
+  status         String    @default("draft")
+  notes          String?
+  receivedAt     DateTime?
+  cancelledAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  exploitation Exploitation        @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+  supplier     Supplier?           @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  lines        PurchaseLine[]
+  receptions   PurchaseReception[]
+
+  @@unique([exploitationId, number])
+  @@index([exploitationId])
+  @@index([supplierId])
+  @@map("purchase_orders")
+}
+
+model PurchaseLine {
+  id              String  @id @default(cuid())
+  purchaseOrderId String
+  itemId          String?
+  description     String
+  quantity        Float
+  unitPrice       Int
+  lineTotal       Int
+  receivedQty     Float   @default(0)
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  item          Item?         @relation(fields: [itemId], references: [id], onDelete: SetNull)
+
+  @@index([purchaseOrderId])
+  @@map("purchase_lines")
+}
+
+model PurchaseReception {
+  id              String   @id @default(cuid())
+  purchaseOrderId String
+  date            DateTime
+  notes           String?
+  createdAt       DateTime @default(now())
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  @@index([purchaseOrderId])
+  @@map("purchase_receptions")
+}
+// ============================================================
+// DEMO REQUESTS - Demandes de demonstration depuis la landing
+// ============================================================
+model DemoRequest {
+  id             String    @id @default(cuid())
+  fullName       String
+  email          String
+  phone          String
+  farmName       String?
+  farmType       String?
+  message        String?
+  status         String    @default("pending")
+  notes          String?
+  handledAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("demo_requests")
+}
+// ============================================================
+// NOTIFICATIONS - Alertes metier
+// Regle : idempotence par cle unique (type + entityId + date)
+// ============================================================
+model Notification {
+  id             String    @id @default(cuid())
+  exploitationId String
+  type           String
+  priority       String    @default("info")
+  title          String
+  message        String
+  link           String?
+  entityType     String?
+  entityId       String?
+  dedupKey       String?
+  isRead         Boolean   @default(false)
+  readAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  exploitation Exploitation @relation(fields: [exploitationId], references: [id], onDelete: Cascade)
+
+  @@unique([exploitationId, dedupKey])
+  @@index([exploitationId])
+  @@index([isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+// ============================================================
+// PUSH SUBSCRIPTIONS - Souscriptions navigateur pour push serveur
+// ============================================================
+model PushSubscription {
+  id           String   @id @default(cuid())
+  userId       String
+  endpoint     String   @unique
+  p256dh       String
+  auth         String
+  userAgent    String?
+  createdAt    DateTime @default(now())
+  lastUsedAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
