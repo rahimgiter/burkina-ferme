@@ -120,7 +120,7 @@ export default function GlobalInstallBanner() {
                     </button>
                   </div>
 
-                  {!canInstall && (
+                  {false && (
                     <p className="text-[10px] text-emerald-200/60 mt-2">
                       L&apos;installation directe n&apos;est pas disponible sur ce navigateur.
                       Cliquez sur &laquo; Comment ? &raquo; pour les instructions.

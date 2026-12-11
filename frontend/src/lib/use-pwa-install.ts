@@ -2,41 +2,49 @@
 
 import { useEffect, useState } from 'react';
 import {
-  canPrompt,
-  getBrowserInstructions,
-  isInstalled,
+  setupPwaListeners,
+  isPwaInstalled,
+  canPromptInstall,
   promptInstall,
-  subscribe,
+  getInstallInstructions,
+  type PromptResult,
 } from './pwa-install';
 
 export function usePwaInstall() {
-  const [state, setState] = useState({
-    canInstall: false,
-    installed: true,
-    mounted: false,
-  });
+  const [mounted, setMounted] = useState(false);
+  const [installed, setInstalled] = useState(false);
+  const [canInstall, setCanInstall] = useState(false);
 
   useEffect(() => {
-    // Sync initial
-    setState({
-      canInstall: canPrompt(),
-      installed: isInstalled(),
-      mounted: true,
-    });
+    setMounted(true);
+    setupPwaListeners();
+    setInstalled(isPwaInstalled());
+    setCanInstall(canPromptInstall());
 
-    // Abonnement aux changements
-    return subscribe(() => {
-      setState({
-        canInstall: canPrompt(),
-        installed: isInstalled(),
-        mounted: true,
-      });
-    });
+    const refresh = () => setCanInstall(canPromptInstall());
+    const onInstalled = () => {
+      setInstalled(true);
+      setCanInstall(false);
+    };
+
+    window.addEventListener('pwa-install-available', refresh);
+    window.addEventListener('pwa-installed', onInstalled);
+    window.addEventListener('appinstalled', onInstalled);
+
+    // Re-check si le prompt est arrivé après ce composant
+    const t = setInterval(refresh, 1500);
+    setTimeout(() => clearInterval(t), 15000);
+
+    return () => {
+      window.removeEventListener('pwa-install-available', refresh);
+      window.removeEventListener('pwa-installed', onInstalled);
+      window.removeEventListener('appinstalled', onInstalled);
+      clearInterval(t);
+    };
   }, []);
 
-  return {
-    ...state,
-    prompt: promptInstall,
-    instructions: getBrowserInstructions(),
-  };
+  const prompt = async (): Promise<PromptResult> => promptInstall();
+  const instructions = getInstallInstructions();
+
+  return { mounted, installed, canInstall, prompt, instructions };
 }
