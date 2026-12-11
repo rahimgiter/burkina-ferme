@@ -36,7 +36,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
     ports:
-      - "127.0.0.1:${BACKEND_HOST_PORT}:3003"
+      - "0.0.0.0:${BACKEND_HOST_PORT}:3003"
     depends_on:
       burkina-postgres:
         condition: service_healthy
@@ -62,7 +62,7 @@ services:
       BACKEND_URL: ${BACKEND_URL}
       NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME}
     ports:
-      - "127.0.0.1:${FRONTEND_HOST_PORT}:3000"
+      - "0.0.0.0:${FRONTEND_HOST_PORT}:3003"
     depends_on:
       - burkina-backend
     networks:
