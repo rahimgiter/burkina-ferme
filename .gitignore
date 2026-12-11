@@ -37,3 +37,5 @@ Thumbs.db
 .windsurf/
 .cursor/
 skills-lock.json
+database_backup.sql
+*.sql
